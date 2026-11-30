@@ -738,8 +738,11 @@
       </div>
 
       <div class="form-group">
-        <label data-i18n="ticketInfoLabel"></label>
-        <input type="text" id="ticketInfo" data-i18n-placeholder="ticketInfoPlaceholder">
+        <label class="checkbox-row" style="font-weight: 600; margin-bottom: 6px;">
+          <input type="checkbox" id="hasTicketInfo">
+          <span data-i18n="ticketInfoLabel"></span>
+        </label>
+        <input type="text" id="ticketInfo" data-i18n-placeholder="ticketInfoPlaceholder" disabled>
       </div>
 
       <!-- БЛОК 2: МЕСТО ПРОВЕДЕНИЯ -->
@@ -752,7 +755,7 @@
 
       <div class="form-group">
         <label data-i18n="venueUrlLabel"></label>
-        <input type="text" inputmode="url" id="venueUrl" placeholder="https://...">
+        <input type="text" inputmode="url" id="venueUrl" placeholder="https://merekeskus.ee/">
       </div>
 
       <div class="form-group">
@@ -763,8 +766,14 @@
       </div>
 
       <div class="form-group">
-        <label data-i18n="mapUrlLabel"></label>
-        <input type="text" inputmode="url" id="mapUrl" data-i18n-placeholder="mapUrlPlaceholder">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px 14px; margin-bottom: 6px;">
+          <label data-i18n="mapUrlLabel" style="margin-bottom: 0;"></label>
+          <label class="checkbox-row" style="margin-bottom: 0; font-size: 13.5px;">
+            <input type="checkbox" id="customMapUrlCheck">
+            <span data-i18n="customMapUrlLabel"></span>
+          </label>
+        </div>
+        <input type="text" inputmode="url" id="mapUrl" data-i18n-placeholder="mapUrlPlaceholder" disabled>
       </div>
 
       <!-- БЛОК 3: ОПИСАНИЕ И СОЦСЕТИ -->
@@ -913,6 +922,11 @@
         ru: 'Дата мероприятия не может быть в прошлом',
         en: 'Event date cannot be in the past',
         et: 'Ürituse kuupäev ei saa olla minevikus'
+      },
+      customMapUrlLabel: {
+        ru: 'Вставить свою ссылку',
+        en: 'Insert custom link',
+        et: 'Lisa oma link'
       }
     };
 
@@ -1056,6 +1070,21 @@
       document.head.appendChild(script);
     }
 
+    let autoDetectedMapUrl = '';
+    const customMapUrlCheck = document.getElementById('customMapUrlCheck');
+    const mapUrlInputEl = document.getElementById('mapUrl');
+
+    customMapUrlCheck.addEventListener('change', () => {
+      if (customMapUrlCheck.checked) {
+        mapUrlInputEl.disabled = false;
+        mapUrlInputEl.focus();
+      } else {
+        mapUrlInputEl.disabled = true;
+        mapUrlInputEl.value = autoDetectedMapUrl;
+        updatePreview();
+      }
+    });
+
     window.initAutocomplete = async function () {
       const addressInput = document.getElementById('address');
       const mapUrlInput = document.getElementById('mapUrl');
@@ -1075,6 +1104,10 @@
 
       addressInput.addEventListener('input', () => {
         mapStatus.style.display = 'none';
+        autoDetectedMapUrl = '';
+        if (!customMapUrlCheck.checked) {
+          mapUrlInput.value = '';
+        }
         clearTimeout(debounceTimer);
 
         const query = addressInput.value.trim();
@@ -1114,7 +1147,10 @@
                   addressInput.value = place.formattedAddress;
                 }
                 if (place.googleMapsURI) {
-                  mapUrlInput.value = place.googleMapsURI;
+                  autoDetectedMapUrl = place.googleMapsURI;
+                  if (!customMapUrlCheck.checked) {
+                    mapUrlInput.value = place.googleMapsURI;
+                  }
                 }
                 if (!venueNameInput.value.trim() && place.displayName && !place.formattedAddress?.startsWith(place.displayName)) {
                   venueNameInput.value = place.displayName;
@@ -1837,10 +1873,10 @@
     // ЛОГИКА ЦЕНЫ, ДОБРОВОЛЬНЫХ ПОЖЕРТВОВАНИЙ И ССЫЛОК НА БИЛЕТЫ
     // =========================================================
     const entryTypeRadios = document.querySelectorAll('input[name="entryType"]');
-    const priceInputWrap = document.getElementById('priceInputWrap');
     const priceInput = document.getElementById('price');
     const hasDonationCheckbox = document.getElementById('hasDonation');
     const atDoorCheckbox = document.getElementById('atDoor');
+    const hasTicketInfoCheckbox = document.getElementById('hasTicketInfo');
     const ticketInfoInput = document.getElementById('ticketInfo');
 
     priceInput.addEventListener('input', () => {
@@ -1858,7 +1894,6 @@
 
     function applyEntryTypeState() {
       const isTicket = getSelectedEntryType() === 'ticket';
-      priceInputWrap.classList.toggle('hidden', !isTicket);
       priceInput.disabled = !isTicket;
       priceInput.required = isTicket;
       priceInput.placeholder = t('pricePlaceholderTicket');
@@ -1867,6 +1902,14 @@
 
     entryTypeRadios.forEach(radio => {
       radio.addEventListener('change', applyEntryTypeState);
+    });
+
+    hasTicketInfoCheckbox.addEventListener('change', () => {
+      ticketInfoInput.disabled = !hasTicketInfoCheckbox.checked;
+      if (hasTicketInfoCheckbox.checked) {
+        ticketInfoInput.focus();
+      }
+      updatePreview();
     });
 
     hasDonationCheckbox.addEventListener('change', updatePreview);
@@ -1963,7 +2006,7 @@
       const isFree = mode === 'free';
       const hasDonation = hasDonationCheckbox.checked;
       const atDoor = atDoorCheckbox.checked;
-      const ticketInfo = ticketInfoInput.value.trim();
+      const ticketInfo = hasTicketInfoCheckbox.checked ? ticketInfoInput.value.trim() : '';
       const ticketLinks = getTicketLinksData();
 
       let baseText = '';
@@ -2355,7 +2398,7 @@ ${t('footerChannel')}`;
       const hasDonation = hasDonationCheckbox.checked;
       const atDoor = atDoorCheckbox.checked;
       const ticketLinks = getTicketLinksData();
-      const ticketInfo = ticketInfoInput.value.trim();
+      const ticketInfo = hasTicketInfoCheckbox.checked ? ticketInfoInput.value.trim() : '';
 
       const rawPrice = !isFree
         ? priceInput.value.trim()

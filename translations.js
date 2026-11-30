@@ -3,7 +3,7 @@ const TRANSLATIONS = {
     langName: "RU",
     pageTitle: "Добавить мероприятие",
     headerTitle: "Добавить мероприятие",
-    headerSubtitle: 'Заполните описание мероприятия. После проверки и подтверждения пост появится в телеграм канале <a href="https://t.me/romanivanovevents" target="_blank">Roman Ivanov Events</a>, а также мероприятие добавится в общедоступный <a href="https://calendar.google.com/calendar/u/0?cid=ZDhiNDdiNmFjMWI3MzQ5Mjg4MjI0ZmI0YjA1NTRkNzlmZWIzMTQ4ZjdiNDIxZDI5N2RlOWY2MWI1ZGJiOWRjY0Bncm91cC5jYWxlbmRhci5nb29nbGUuY29t" target="_blank">Google Календарь</a>.',
+    headerSubtitle: 'Заполните описание мероприятия. После проверки и подтверждения пост появится в телеграм канале <a href="https://t.me/romanivanovevents" target="_blank">Roman Ivanov Events</a>, а также мероприятие добавится в общедоступный <a href="https://romanivanovttu.github.io/subscription/" target="_blank">Google Календарь</a>.',
     userLoggedAs: "Вы вошли как:",
     userPreviewMode: "Режим предпросмотра (вне Telegram)",
 
@@ -21,12 +21,12 @@ const TRANSLATIONS = {
     entryLabel: "Цена билетов",
     entryTicket: "Билет",
     entryFree: "Бесплатно",
-    entryDonation: "Добровольные пожертвования",
+    entryDonation: "+ Добровольные пожертвования",
     entryDonationSuffix: "добровольные пожертвования",
     pricePlaceholderTicket: "Например: 15 или 10 / 15",
 
     ticketsSectionLabel: "Билеты",
-    atDoorLabel: "На входе",
+    atDoorLabel: "+ На входе",
     atDoorPostValue: "на входе",
     ticketUrlLabel: "Ссылка на покупку билетов или регистрацию",
     ticketUrlPlaceholder: "https://www.продажа_билетов.com/ваше_мероприятие",
@@ -43,6 +43,7 @@ const TRANSLATIONS = {
     mapStatusSelected: "📍 Место выбрано из Google Maps (ссылка прикреплена)",
     addressHint: "Выберите вариант из выпадающего списка или введите адрес вручную.",
     mapUrlLabel: "Ссылка на Google Maps",
+    customMapUrlLabel: "Вставить свою ссылку",
     mapUrlPlaceholder: "Подставится автоматически или вставьте свою ссылку",
 
     sec3Title: "3. Описание и соцсети",
@@ -92,7 +93,7 @@ const TRANSLATIONS = {
     phPrice: "[Цена]",
     phDesc: "[Описание мероприятия]",
     footerAddPost: '➔ <a href="https://t.me/romanivanovevents_bot/add">Добавить своё мероприятие</a> (откроется внутри телеграм).',
-    footerCalendar: '➔ <a href="https://calendar.google.com/calendar/u/0?cid=ZDhiNDdiNmFjMWI3MzQ5Mjg4MjI0ZmI0YjA1NTRkNzlmZWIzMTQ4ZjdiNDIxZDI5N2RlOWY2MWI1ZGJiOWRjY0Bncm91cC5jYWxlbmRhci5nb29nbGUuY29t">Google Calendar</a> (со всеми мероприятиями)',
+    footerCalendar: '➔ <a href="https://romanivanovttu.github.io/subscription/">Google Calendar</a> (со всеми мероприятиями).',
     footerChannel: '➔ <a href="https://t.me/romanivanovchannel">Roman Ivanov Channel</a>.',
 
     notifyCheckboxLabel: "Уведомить меня в Telegram о изменении статуса заявки (автоматическое сообщение о результате после модерации)",
@@ -117,7 +118,7 @@ const TRANSLATIONS = {
     langName: "ET",
     pageTitle: "Lisa üritus",
     headerTitle: "Lisa üritus",
-    headerSubtitle: 'Täida ürituse kirjeldus. Pärast ülevaatamist ja kinnitamist ilmub postitus Telegrami kanalis <a href="https://t.me/romanivanovevents" target="_blank">Roman Ivanov Events</a> ning üritus lisatakse avalikku <a href="https://calendar.google.com/calendar/u/0?cid=ZDhiNDdiNmFjMWI3MzQ5Mjg4MjI0ZmI0YjA1NTRkNzlmZWIzMTQ4ZjdiNDIxZDI5N2RlOWY2MWI1ZGJiOWRjY0Bncm91cC5jYWxlbmRhci5nb29nbGUuY29t" target="_blank">Google Kalendrisse</a>.',
+    headerSubtitle: 'Täida ürituse kirjeldus. Pärast ülevaatamist ja kinnitamist ilmub postitus Telegrami kanalis <a href="https://t.me/romanivanovevents" target="_blank">Roman Ivanov Events</a> ning üritus lisatakse avalikku <a href="https://romanivanovttu.github.io/subscription/" target="_blank">Google Kalendrisse</a>.',
     userLoggedAs: "Sisse logitud kui:",
     userPreviewMode: "Eelvaate režiim (väljaspool Telegrami)",
 
@@ -135,12 +136,12 @@ const TRANSLATIONS = {
     entryLabel: "Piletihind",
     entryTicket: "Pilet",
     entryFree: "Tasuta",
-    entryDonation: "Vabatahtlik annetus",
+    entryDonation: "+ Vabatahtlik annetus",
     entryDonationSuffix: "vabatahtlik annetus",
     pricePlaceholderTicket: "Näiteks: 15 või 10 / 15",
 
     ticketsSectionLabel: "Piletid",
-    atDoorLabel: "Kohapeal",
+    atDoorLabel: "+ Kohapeal",
     atDoorPostValue: "kohapeal",
     ticketUrlLabel: "Link piletite ostmiseks või registreerimiseks",
     ticketUrlPlaceholder: "https://www.piletimüük.ee/teie_üritus",
@@ -157,6 +158,7 @@ const TRANSLATIONS = {
     mapStatusSelected: "📍 Koht valitud Google Mapsist (link lisatud)",
     addressHint: "Vali sobiv vaste rippmenüüst või sisesta aadress käsitsi.",
     mapUrlLabel: "Google Mapsi link",
+    customMapUrlLabel: "Lisa oma link",
     mapUrlPlaceholder: "Lisatakse automaatselt või kleebi oma link",
 
     sec3Title: "3. Kirjeldus ja sotsiaalmeedia",
@@ -206,7 +208,7 @@ const TRANSLATIONS = {
     phPrice: "[Hind]",
     phDesc: "[Ürituse kirjeldus]",
     footerAddPost: '➔ <a href="https://t.me/romanivanovevents_bot/add">Lisa oma üritus</a> (avaneb Telegramis).',
-    footerCalendar: '➔ <a href="https://calendar.google.com/calendar/u/0?cid=ZDhiNDdiNmFjMWI3MzQ5Mjg4MjI0ZmI0YjA1NTRkNzlmZWIzMTQ4ZjdiNDIxZDI5N2RlOWY2MWI1ZGJiOWRjY0Bncm91cC5jYWxlbmRhci5nb29nbGUuY29t">Google Calendar</a> (kõik üritused)',
+    footerCalendar: '➔ <a href="https://romanivanovttu.github.io/subscription/">Google Calendar</a> (kõik üritused).',
     footerChannel: '➔ <a href="https://t.me/romanivanovchannel">Roman Ivanov Channel</a>.',
 
     notifyCheckboxLabel: "Teavita mind Telegramis taotluse staatuse muutumisest (automaatne sõnum tulemuse kohta pärast modereerimist)",
@@ -231,7 +233,7 @@ const TRANSLATIONS = {
     langName: "EN",
     pageTitle: "Add an Event",
     headerTitle: "Add an Event",
-    headerSubtitle: 'Fill in the event description. Once reviewed and approved, the post will appear in the Telegram channel <a href="https://t.me/romanivanovevents" target="_blank">Roman Ivanov Events</a> and will also be added to the public <a href="https://calendar.google.com/calendar/u/0?cid=ZDhiNDdiNmFjMWI3MzQ5Mjg4MjI0ZmI0YjA1NTRkNzlmZWIzMTQ4ZjdiNDIxZDI5N2RlOWY2MWI1ZGJiOWRjY0Bncm91cC5jYWxlbmRhci5nb29nbGUuY29t" target="_blank">Google Calendar</a>.',
+    headerSubtitle: 'Fill in the event description. Once reviewed and approved, the post will appear in the Telegram channel <a href="https://t.me/romanivanovevents" target="_blank">Roman Ivanov Events</a> and will also be added to the public <a href="https://romanivanovttu.github.io/subscription/" target="_blank">Google Calendar</a>.',
     userLoggedAs: "Logged in as:",
     userPreviewMode: "Preview mode (outside Telegram)",
 
@@ -249,12 +251,12 @@ const TRANSLATIONS = {
     entryLabel: "Ticket price",
     entryTicket: "Ticket",
     entryFree: "Free",
-    entryDonation: "Voluntary donation",
+    entryDonation: "+ Voluntary donation",
     entryDonationSuffix: "voluntary donation",
     pricePlaceholderTicket: "e.g. 15 or 10 / 15",
 
     ticketsSectionLabel: "Tickets",
-    atDoorLabel: "At the door",
+    atDoorLabel: "+ At the door",
     atDoorPostValue: "at the door",
     ticketUrlLabel: "Ticket purchase or registration link",
     ticketUrlPlaceholder: "https://www.tickets.com/your_event",
@@ -271,6 +273,7 @@ const TRANSLATIONS = {
     mapStatusSelected: "📍 Location selected from Google Maps (link attached)",
     addressHint: "Select an option from the dropdown or enter the address manually.",
     mapUrlLabel: "Google Maps Link",
+    customMapUrlLabel: "Insert custom link",
     mapUrlPlaceholder: "Auto-filled or paste your own link",
 
     sec3Title: "3. Description & Social Media",
@@ -320,7 +323,7 @@ const TRANSLATIONS = {
     phPrice: "[Price]",
     phDesc: "[Event Description]",
     footerAddPost: '➔ <a href="https://t.me/romanivanovevents_bot/add">Add your event</a> (opens inside Telegram).',
-    footerCalendar: '➔ <a href="https://calendar.google.com/calendar/u/0?cid=ZDhiNDdiNmFjMWI3MzQ5Mjg4MjI0ZmI0YjA1NTRkNzlmZWIzMTQ4ZjdiNDIxZDI5N2RlOWY2MWI1ZGJiOWRjY0Bncm91cC5jYWxlbmRhci5nb29nbGUuY29t">Google Calendar</a> (all events)',
+    footerCalendar: '➔ <a href="https://romanivanovttu.github.io/subscription/">Google Calendar</a> (all events).',
     footerChannel: '➔ <a href="https://t.me/romanivanovchannel">Roman Ivanov Channel</a>.',
 
     notifyCheckboxLabel: "Notify me in Telegram when the application status changes (automatic message about the result after moderation)",
