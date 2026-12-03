@@ -739,6 +739,14 @@
 
       <div class="form-group">
         <label class="checkbox-row" style="font-weight: 600; margin-bottom: 6px;">
+          <input type="checkbox" id="hasRegistration">
+          <span data-i18n="regCheckboxLabel"></span>
+        </label>
+        <input type="text" inputmode="url" id="registrationUrl" data-i18n-placeholder="regUrlPlaceholder" disabled>
+      </div>
+
+      <div class="form-group">
+        <label class="checkbox-row" style="font-weight: 600; margin-bottom: 6px;">
           <input type="checkbox" id="hasTicketInfo">
           <span data-i18n="ticketInfoLabel"></span>
         </label>
@@ -927,6 +935,21 @@
         ru: 'Вставить свою ссылку',
         en: 'Insert custom link',
         et: 'Lisa oma link'
+      },
+      regCheckboxLabel: {
+        ru: 'Регистрация',
+        en: 'Registration',
+        et: 'Registreerimine'
+      },
+      regUrlPlaceholder: {
+        ru: 'http://ссылка_на_регистрацию',
+        en: 'http://registration_link',
+        et: 'http://registreerimise_link'
+      },
+      regPostWord: {
+        ru: 'регистрация',
+        en: 'registration',
+        et: 'registreerimine'
       }
     };
 
@@ -1055,7 +1078,7 @@
       inputEl.addEventListener('paste', () => setTimeout(autoPrependProtocol, 0));
     }
 
-    ['venueUrl', 'mapUrl', 'eventUrl', 'linkUrlInput'].forEach(id => {
+    ['registrationUrl', 'venueUrl', 'mapUrl', 'eventUrl', 'linkUrlInput'].forEach(id => {
       const el = document.getElementById(id);
       if (el) attachSmartUrlBehavior(el);
     });
@@ -1876,6 +1899,8 @@
     const priceInput = document.getElementById('price');
     const hasDonationCheckbox = document.getElementById('hasDonation');
     const atDoorCheckbox = document.getElementById('atDoor');
+    const hasRegistrationCheckbox = document.getElementById('hasRegistration');
+    const registrationUrlInput = document.getElementById('registrationUrl');
     const hasTicketInfoCheckbox = document.getElementById('hasTicketInfo');
     const ticketInfoInput = document.getElementById('ticketInfo');
 
@@ -1903,6 +1928,17 @@
     entryTypeRadios.forEach(radio => {
       radio.addEventListener('change', applyEntryTypeState);
     });
+
+    hasRegistrationCheckbox.addEventListener('change', () => {
+      registrationUrlInput.disabled = !hasRegistrationCheckbox.checked;
+      registrationUrlInput.required = hasRegistrationCheckbox.checked;
+      if (hasRegistrationCheckbox.checked) {
+        registrationUrlInput.focus();
+      }
+      updatePreview();
+    });
+
+    registrationUrlInput.addEventListener('input', updatePreview);
 
     hasTicketInfoCheckbox.addEventListener('change', () => {
       ticketInfoInput.disabled = !hasTicketInfoCheckbox.checked;
@@ -2016,10 +2052,18 @@
         baseText = escapeHtml(hasDonation ? t('entryDonation') : t('entryFree'));
       }
 
+      const parsedReg = hasRegistrationCheckbox.checked
+        ? parseAndNormalizeUrl(registrationUrlInput.value)
+        : { valid: true, url: '' };
+      const regUrl = (parsedReg.valid && parsedReg.url) ? parsedReg.url : '';
+
       const additions = [];
       ticketLinks.forEach(item => {
         additions.push(`(<a href="${escapeAttr(item.url)}" target="_blank">${escapeHtml(item.domain)}</a>)`);
       });
+      if (regUrl) {
+        additions.push(`(<a href="${escapeAttr(regUrl)}" target="_blank">${escapeHtml(t('regPostWord'))}</a>)`);
+      }
       if (atDoor) {
         additions.push(escapeHtml(t('atDoorPostValue')));
       }
@@ -2029,7 +2073,7 @@
 
       let result = baseText;
       if (additions.length > 0) {
-        const startsWithLink = ticketLinks.length > 0;
+        const startsWithLink = ticketLinks.length > 0 || Boolean(regUrl);
         const separator = (isFree && !startsWithLink) ? ', ' : ' ';
         result += separator + additions.join(', ');
       }
@@ -2355,8 +2399,16 @@ ${t('footerChannel')}`;
       }
 
       // 2. Нормализация и проверка всех введённых ссылок
+      if (hasRegistrationCheckbox.checked && !registrationUrlInput.value.trim()) {
+        registrationUrlInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        registrationUrlInput.focus();
+        alert(t('errInvalidUrl'));
+        return;
+      }
+
       const urlInputs = [
         ...document.querySelectorAll('.ticket-url-input'),
+        ...(hasRegistrationCheckbox.checked ? [registrationUrlInput] : []),
         document.getElementById('venueUrl'),
         document.getElementById('mapUrl'),
         document.getElementById('eventUrl')
@@ -2423,6 +2475,8 @@ ${t('footerChannel')}`;
         hasDonation: hasDonation,
         atDoor: atDoor,
         price: rawPrice,
+        hasRegistration: hasRegistrationCheckbox.checked,
+        registrationUrl: hasRegistrationCheckbox.checked ? registrationUrlInput.value.trim() : '',
         ticketLinks: ticketLinks,
         ticketInfo: ticketInfo,
         ticketSeller: ticketLinks.map(l => l.domain).join(', '),
