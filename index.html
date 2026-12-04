@@ -931,6 +931,16 @@
         en: 'Event date cannot be in the past',
         et: 'Ürituse kuupäev ei saa olla minevikus'
       },
+      errEndDateBeforeStart: {
+        ru: 'Дата окончания не может быть раньше даты начала',
+        en: 'End date cannot be earlier than start date',
+        et: 'Lõppkuupäev ei saa olla varasem kui alguskuupäev'
+      },
+      endDateLabel: {
+        ru: 'Дата окончания',
+        en: 'End Date',
+        et: 'Lõppkuupäev'
+      },
       customMapUrlLabel: {
         ru: 'Вставить свою ссылку',
         en: 'Insert custom link',
@@ -1801,33 +1811,50 @@
           <span class="session-label"><span data-i18n="sessionCardLabel">${t('sessionCardLabel')}</span> #${index + 1}</span>
           ${index > 0 ? `<button type="button" class="remove-session-btn" data-i18n="removeBtn">${t('removeBtn')}</button>` : ''}
         </div>
-        <div class="form-group" style="margin-bottom: 10px;">
-          <label><span data-i18n="dateLabel">${t('dateLabel')}</span> <span class="required">*</span></label>
-          <input type="date" class="s-date" min="${todayStr}" required>
-          <div class="field-error-msg session-date-error" style="display: none;"></div>
+        <div class="row" style="margin-bottom: 10px;">
+          <div class="form-group" style="margin-bottom: 0;">
+            <label><span data-i18n="dateLabel">${t('dateLabel')}</span> <span class="required">*</span></label>
+            <input type="date" class="s-date" min="${todayStr}" required>
+          </div>
+          <div class="form-group" style="margin-bottom: 0;">
+            <label><span data-i18n="endDateLabel">${t('endDateLabel')}</span></label>
+            <input type="date" class="s-end-date" min="${todayStr}">
+          </div>
         </div>
+        <div class="field-error-msg session-date-error" style="display: none; margin-top: 0; margin-bottom: 8px;"></div>
         <div class="row">
           <div class="form-group" style="margin-bottom: 0;">
             <label><span data-i18n="startTimeLabel">${t('startTimeLabel')}</span> <span class="required">*</span></label>
             <input type="time" class="s-start" required>
           </div>
           <div class="form-group" style="margin-bottom: 0;">
-            <label data-i18n="endTimeLabel">${t('endTimeLabel')}</label>
-            <input type="time" class="s-end">
+            <label><span data-i18n="endTimeLabel">${t('endTimeLabel')}</span> <span class="required">*</span></label>
+            <input type="time" class="s-end" required>
           </div>
         </div>
         <div class="field-error-msg session-time-error" style="display: none;"></div>
       `;
 
       const dateInp = div.querySelector('.s-date');
+      const endDateInp = div.querySelector('.s-end-date');
       const dateErrEl = div.querySelector('.session-date-error');
       const startInp = div.querySelector('.s-start');
       const endInp = div.querySelector('.s-end');
       const timeErrEl = div.querySelector('.session-time-error');
 
-      function validateSessionDate() {
+      function validateSessionDates() {
         const minDate = getTodayLocalDateStr();
         dateInp.min = minDate;
+
+        if (dateInp.value) {
+          endDateInp.min = dateInp.value;
+          if (endDateInp.value && endDateInp.value < dateInp.value) {
+            endDateInp.value = dateInp.value;
+          }
+        } else {
+          endDateInp.min = minDate;
+        }
+
         if (dateInp.value && dateInp.value < minDate) {
           dateInp.classList.add('input-error');
           dateErrEl.textContent = t('errPastDate');
@@ -1835,15 +1862,24 @@
           return false;
         }
         dateInp.classList.remove('input-error');
+
+        if (endDateInp.value && dateInp.value && endDateInp.value < dateInp.value) {
+          endDateInp.classList.add('input-error');
+          dateErrEl.textContent = t('errEndDateBeforeStart');
+          dateErrEl.style.display = 'block';
+          return false;
+        }
+        endDateInp.classList.remove('input-error');
+
         dateErrEl.style.display = 'none';
         return true;
       }
 
-      dateInp.addEventListener('change', validateSessionDate);
-      dateInp.addEventListener('blur', validateSessionDate);
-
       function validateSessionTime() {
-        if (startInp.value && endInp.value && endInp.value <= startInp.value) {
+        const effectiveEndDate = endDateInp.value || dateInp.value;
+        const isSameDay = !dateInp.value || !effectiveEndDate || effectiveEndDate === dateInp.value;
+
+        if (isSameDay && startInp.value && endInp.value && endInp.value <= startInp.value) {
           endInp.classList.add('input-error');
           timeErrEl.textContent = t('errEndTimeBeforeStart');
           timeErrEl.style.display = 'block';
@@ -1853,6 +1889,24 @@
         timeErrEl.style.display = 'none';
         return true;
       }
+
+      dateInp.addEventListener('change', () => {
+        validateSessionDates();
+        validateSessionTime();
+      });
+      dateInp.addEventListener('blur', () => {
+        validateSessionDates();
+        validateSessionTime();
+      });
+
+      endDateInp.addEventListener('change', () => {
+        validateSessionDates();
+        validateSessionTime();
+      });
+      endDateInp.addEventListener('blur', () => {
+        validateSessionDates();
+        validateSessionTime();
+      });
 
       startInp.addEventListener('change', validateSessionTime);
       endInp.addEventListener('change', validateSessionTime);
@@ -2089,40 +2143,85 @@
       const cards = document.querySelectorAll('.session-card');
       return Array.from(cards).map(card => ({
         date: card.querySelector('.s-date').value,
+        endDate: card.querySelector('.s-end-date').value,
         startTime: card.querySelector('.s-start').value,
         endTime: card.querySelector('.s-end').value
       }));
     }
 
+    function formatLocalizedDateLabel(dateStr, dict) {
+      const [year, month, day] = dateStr.split('-').map(Number);
+      const d = new Date(year, month - 1, day);
+      const dayName = dict.days[d.getDay()];
+      const monthName = dict.months[month - 1];
+      return dict.formatDate
+        ? dict.formatDate(dayName, day, monthName)
+        : `${dayName}, ${day} ${monthName}`;
+    }
+
+    function isNextDay(startDateStr, endDateStr) {
+      if (!startDateStr || !endDateStr) return false;
+      const [sy, sm, sd] = startDateStr.split('-').map(Number);
+      const [ey, em, ed] = endDateStr.split('-').map(Number);
+      const startUtc = Date.UTC(sy, sm - 1, sd);
+      const endUtc = Date.UTC(ey, em - 1, ed);
+      return (endUtc - startUtc) === 86400000;
+    }
+
     function formatSessionsLines(sessions) {
       const dict = getDict();
-      const grouped = [];
+      const items = [];
 
       sessions.forEach(s => {
-        const timeStr = s.startTime || t('phTime');
-        const range = (s.startTime && s.endTime) ? `${s.startTime}-${s.endTime}` : timeStr;
+        const startStr = s.startTime || t('phTime');
+        const endStr = s.endTime || t('phTime');
+        const timeRange = `${startStr}-${endStr}`;
 
         if (!s.date) {
-          grouped.push({ key: 'empty_' + Math.random(), dateLabel: t('phDate'), times: [range] });
+          items.push({
+            type: 'single',
+            key: 'empty_' + Math.random(),
+            dateLabel: t('phDate'),
+            times: [timeRange]
+          });
           return;
         }
 
-        const existing = grouped.find(g => g.key === s.date);
-        if (existing) {
-          existing.times.push(range);
+        const effectiveEndDate = s.endDate || s.date;
+        const isSameDay = effectiveEndDate === s.date;
+        const isOvernightNextDay = isNextDay(s.date, effectiveEndDate)
+          && s.startTime
+          && s.endTime
+          && (s.endTime < s.startTime);
+
+        if (isSameDay || isOvernightNextDay) {
+          const existing = items.find(g => g.type === 'single' && g.key === s.date);
+          if (existing) {
+            existing.times.push(timeRange);
+          } else {
+            items.push({
+              type: 'single',
+              key: s.date,
+              dateLabel: formatLocalizedDateLabel(s.date, dict),
+              times: [timeRange]
+            });
+          }
         } else {
-          const [year, month, day] = s.date.split('-').map(Number);
-          const d = new Date(year, month - 1, day);
-          const dayName = dict.days[d.getDay()];
-          const monthName = dict.months[month - 1];
-          const dateLabel = dict.formatDate
-            ? dict.formatDate(dayName, day, monthName)
-            : `${dayName}, ${day} ${monthName}`;
-          grouped.push({ key: s.date, dateLabel, times: [range] });
+          const startDateLabel = formatLocalizedDateLabel(s.date, dict);
+          const endDateLabel = formatLocalizedDateLabel(effectiveEndDate, dict);
+          items.push({
+            type: 'multi',
+            text: `${startDateLabel} ${startStr} – ${endDateLabel} ${endStr}`
+          });
         }
       });
 
-      return grouped.map(g => `<b><i>◷ ${g.dateLabel}, ${g.times.join(', ')}</i></b>`).join('\n');
+      return items.map(item => {
+        if (item.type === 'single') {
+          return `<b><i>◷ ${item.dateLabel}, ${item.times.join(', ')}</i></b>`;
+        }
+        return `<b><i>◷ ${item.text}</i></b>`;
+      }).join('\n');
     }
 
     // =========================================================
@@ -2363,32 +2462,57 @@ ${t('footerChannel')}`;
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
 
-      // 1. Проверка дат (не в прошлом) и времени окончания во всех сеансах
+      // 1. Проверка дат (не в прошлом, End Date >= Start Date) и времени окончания во всех сеансах
       let firstSessionErrorEl = null;
       const minAllowedDate = getTodayLocalDateStr();
 
       document.querySelectorAll('.session-card').forEach(card => {
         const dEl = card.querySelector('.s-date');
+        const edEl = card.querySelector('.s-end-date');
         const dateErrEl = card.querySelector('.session-date-error');
         const sEl = card.querySelector('.s-start');
         const eEl = card.querySelector('.s-end');
         const timeErrEl = card.querySelector('.session-time-error');
 
+        let hasDateErr = false;
+
         if (dEl.value && dEl.value < minAllowedDate) {
           dEl.classList.add('input-error');
           dateErrEl.textContent = t('errPastDate');
           dateErrEl.style.display = 'block';
+          hasDateErr = true;
           if (!firstSessionErrorEl) firstSessionErrorEl = dEl;
         } else {
           dEl.classList.remove('input-error');
+        }
+
+        if (edEl.value && dEl.value && edEl.value < dEl.value) {
+          edEl.classList.add('input-error');
+          if (!hasDateErr) {
+            dateErrEl.textContent = t('errEndDateBeforeStart');
+            dateErrEl.style.display = 'block';
+          }
+          hasDateErr = true;
+          if (!firstSessionErrorEl) firstSessionErrorEl = edEl;
+        } else {
+          edEl.classList.remove('input-error');
+        }
+
+        if (!hasDateErr) {
           dateErrEl.style.display = 'none';
         }
 
-        if (sEl.value && eEl.value && eEl.value <= sEl.value) {
+        const effectiveEndDate = edEl.value || dEl.value;
+        const isSameDay = !dEl.value || !effectiveEndDate || effectiveEndDate === dEl.value;
+
+        if (isSameDay && sEl.value && eEl.value && eEl.value <= sEl.value) {
           eEl.classList.add('input-error');
           timeErrEl.textContent = t('errEndTimeBeforeStart');
           timeErrEl.style.display = 'block';
           if (!firstSessionErrorEl) firstSessionErrorEl = eEl;
+        } else {
+          eEl.classList.remove('input-error');
+          timeErrEl.style.display = 'none';
         }
       });
 
