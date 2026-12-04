@@ -13,7 +13,8 @@ const TRANSLATIONS = {
     sessionsLabel: "Дата и время проведения",
     sessionCardLabel: "Дата / сеанс",
     removeBtn: "Удалить",
-    dateLabel: "Дата",
+    dateLabel: "Дата начала",
+    endDateLabel: "Дата окончания",
     startTimeLabel: "Время начала",
     endTimeLabel: "Время окончания",
     addSessionBtn: "+ Добавить ещё дату или сеанс",
@@ -113,6 +114,7 @@ const TRANSLATIONS = {
     alertMaxSessions: "Можно добавить не более 10 дат.",
     alertOnlyImage: "Пожалуйста, выберите изображение (JPG, PNG, WEBP).",
     alertMaxSize: "Размер картинки не должен превышать 10 МБ.",
+    errEndDateBeforeStart: "Дата окончания не может быть раньше даты начала.",
     errEndTimeBeforeStart: "Время окончания должно быть позже времени начала.",
     errInvalidUrl: "Введите корректную ссылку (например, https://fienta.com/...)."
   },
@@ -131,7 +133,8 @@ const TRANSLATIONS = {
     sessionsLabel: "Toimumise kuupäev ja kellaaeg",
     sessionCardLabel: "Kuupäev / seanss",
     removeBtn: "Eemalda",
-    dateLabel: "Kuupäev",
+    dateLabel: "Alguskuupäev",
+    endDateLabel: "Lõppkuupäev",
     startTimeLabel: "Algusaeg",
     endTimeLabel: "Lõppaeg",
     addSessionBtn: "+ Lisa veel kuupäev või seanss",
@@ -231,6 +234,7 @@ const TRANSLATIONS = {
     alertMaxSessions: "Lisada saab kuni 10 kuupäeva.",
     alertOnlyImage: "Palun vali pildifail (JPG, PNG, WEBP).",
     alertMaxSize: "Pildi suurus ei tohi ületada 10 MB.",
+    errEndDateBeforeStart: "Lõppkuupäev ei saa olla varasem kui alguskuupäev.",
     errEndTimeBeforeStart: "Lõppaeg peab olema hilisem kui algusaeg.",
     errInvalidUrl: "Palun sisesta korrektne link (nt https://fienta.com/...)."
   },
@@ -249,7 +253,8 @@ const TRANSLATIONS = {
     sessionsLabel: "Date & Time",
     sessionCardLabel: "Date / session",
     removeBtn: "Remove",
-    dateLabel: "Date",
+    dateLabel: "Start Date",
+    endDateLabel: "End Date",
     startTimeLabel: "Start Time",
     endTimeLabel: "End Time",
     addSessionBtn: "+ Add another date or session",
@@ -349,6 +354,7 @@ const TRANSLATIONS = {
     alertMaxSessions: "You can add up to 10 dates.",
     alertOnlyImage: "Please select an image file (JPG, PNG, WEBP).",
     alertMaxSize: "Image size must not exceed 10 MB.",
+    errEndDateBeforeStart: "End date cannot be earlier than start date.",
     errEndTimeBeforeStart: "End time must be later than start time.",
     errInvalidUrl: "Please enter a valid link (e.g. https://fienta.com/...)."
   }
